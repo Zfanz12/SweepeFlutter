@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:window_manager/window_manager.dart';
 
 import '../theme.dart';
 import '../models/app_state.dart';
@@ -38,119 +37,194 @@ class _SortScreenState extends State<SortScreen> {
           backgroundColor: kBg,
           body: Column(
             children: [
-              _SortNavBar(onBack: _loading ? null : () => Navigator.pop(context)),
-          Expanded(
-            child: Center(
-              child: SizedBox(
-                width: 960,
-                child: Column(
-                  children: [
-                    const SizedBox(height: 52),
-                    const Text('Urutkan Foto',
-                        style: TextStyle(
-                            fontFamily: 'Courier New',
-                            fontSize: 48,
-                            fontWeight: FontWeight.bold,
-                            color: kText,
-                            letterSpacing: -1)),
-                    const SizedBox(height: 12),
-                    const Text('Pilih urutan sebelum mulai bersih-bersih',
-                        style: TextStyle(
-                            fontFamily: 'Consolas',
-                            fontSize: 15,
-                            color: kTextMuted)),
-                    const SizedBox(height: 24),
-                    const AmberRule(width: 360),
-                    const SizedBox(height: 52),
-
-                    // ── Sort cards ────────────────────────────
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (final s in _sorts) ...[
-                          _SortCard(
-                            title: s.$1,
-                            desc: s.$2,
-                            icon: s.$3,
-                            buttons: s.$4,
-                            onSelect: _startWith,
-                          ),
-                          if (s != _sorts.last) const SizedBox(width: 28),
-                        ],
-                      ],
-                    ),
-
-                    const SizedBox(height: 52),
-
-                    // ── Group toggle ──────────────────────────
-                    Container(
-                      width: 580,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        color: kBgCard,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: _groupMode ? kAmberDim : kBorder),
-                      ),
-                      child: Column(children: [
-                        Container(
-                          height: 3,
-                          decoration: BoxDecoration(
-                            color: _groupMode ? kAmber : kBgCard2,
-                            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                          ),
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            child: Row(children: [
-                              Icon(Icons.calendar_view_week_rounded,
-                                  size: 22, color: _groupMode ? kAmber : kTextMuted),
-                              const SizedBox(width: 14),
-                              Column(
+              SweepNavBar(onBack: _loading ? null : () => Navigator.pop(context)),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 880),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 36),
+                              child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Kelompokkan per Tanggal',
-                                      style: TextStyle(
-                                          fontFamily: 'Courier New',
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                          color: _groupMode ? kAmber : kText)),
-                                  const SizedBox(height: 3),
-                                  const Text('review per tahun / bulan / minggu',
-                                      style: TextStyle(
-                                          fontFamily: 'Consolas',
-                                          fontSize: 11,
-                                          color: kTextMuted)),
+                                  LayoutBuilder(
+                                    builder: (_, hdrBox) {
+                                      const headerText = Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Urutkan Foto',
+                                            style: TextStyle(
+                                              fontFamily: kFontSans,
+                                              fontSize: 28,
+                                              fontWeight: FontWeight.w700,
+                                              color: kText,
+                                              letterSpacing: -0.8,
+                                            ),
+                                          ),
+                                          SizedBox(height: 6),
+                                          Text(
+                                            'Pilih urutan sebelum mulai bersih-bersih',
+                                            style: TextStyle(
+                                              fontFamily: kFontSans,
+                                              fontSize: 14,
+                                              color: kTextDim,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+
+                                      final toggleBar = AnimatedContainer(
+                                        duration: const Duration(milliseconds: 140),
+                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                        decoration: BoxDecoration(
+                                          color: kBgCard,
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: _groupMode ? kInk : kBorder,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.calendar_view_week_rounded,
+                                              size: 18,
+                                              color: _groupMode ? kInk : kTextMuted,
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'Kelompokkan per Tanggal',
+                                                  style: TextStyle(
+                                                    fontFamily: kFontSans,
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: _groupMode ? kInk : kText,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                const Text(
+                                                  'review per tahun / bulan / minggu',
+                                                  style: TextStyle(
+                                                    fontFamily: kFontSans,
+                                                    fontSize: 11.5,
+                                                    color: kTextMuted,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(width: 16),
+                                            Switch(
+                                              value: _groupMode,
+                                              onChanged: (v) => setState(() => _groupMode = v),
+                                              activeThumbColor: Colors.white,
+                                              activeTrackColor: kInk,
+                                              inactiveThumbColor: kTextMuted,
+                                              inactiveTrackColor: kBgDeep,
+                                              trackOutlineColor: WidgetStateProperty.all(kBorder),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+
+                                      if (hdrBox.maxWidth >= 680) {
+                                        return Row(
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Expanded(child: headerText),
+                                            const SizedBox(width: 24),
+                                            toggleBar,
+                                          ],
+                                        );
+                                      }
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          headerText,
+                                          const SizedBox(height: 18),
+                                          toggleBar,
+                                        ],
+                                      );
+                                    },
+                                  ),
+
+                                  const SizedBox(height: 24),
+                                  const AmberRule(width: double.infinity),
+                                  const SizedBox(height: 28),
+
+                                  // ── Unified 3-column segmented panel ──────
+                                  Container(
+                                    clipBehavior: Clip.antiAlias,
+                                    decoration: BoxDecoration(
+                                      color: kBgCard,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(color: kBorder),
+                                    ),
+                                    child: LayoutBuilder(
+                                      builder: (_, box) {
+                                        final cols = [
+                                          for (final s in _sorts)
+                                            _SortColumn(
+                                              title: s.$1,
+                                              desc: s.$2,
+                                              icon: s.$3,
+                                              buttons: s.$4,
+                                              onSelect: _startWith,
+                                            ),
+                                        ];
+                                        if (box.maxWidth >= 660) {
+                                          return IntrinsicHeight(
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                                              children: [
+                                                for (var i = 0; i < cols.length; i++) ...[
+                                                  Expanded(child: cols[i]),
+                                                  if (i < cols.length - 1)
+                                                    const VerticalDivider(width: 1, thickness: 1, color: kBorder),
+                                                ],
+                                              ],
+                                            ),
+                                          );
+                                        }
+                                        return Column(
+                                          children: [
+                                            for (var i = 0; i < cols.length; i++) ...[
+                                              cols[i],
+                                              if (i < cols.length - 1)
+                                                const Divider(height: 1, thickness: 1, color: kBorder),
+                                            ],
+                                          ],
+                                        );
+                                      },
+                                    ),
+                                  ),
                                 ],
                               ),
-                              const Spacer(),
-                              Switch(
-                                value: _groupMode,
-                                onChanged: (v) => setState(() => _groupMode = v),
-                                activeColor: kAmber,
-                                inactiveTrackColor: kBtnSec,
-                                trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
-                              ),
-                            ]),
+                            ),
                           ),
                         ),
-                      ]),
-                    ),
-                  ],
+                      ),
+                    );
+                  },
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
-    ),  // closes Scaffold (first Stack child)
+        ),
         if (_loading) _LoadingOverlay(label: _loadingLabel),
       ],
     );
   }
-
-  // ── Placeholder (removed) ─────────────────────────
 
   Future<void> _startWith(String mode) async {
     setState(() {
@@ -158,10 +232,10 @@ class _SortScreenState extends State<SortScreen> {
       _loadingLabel = _groupMode ? 'Mengelompokkan foto...' : 'Memuat foto...';
     });
 
-    // Wait for 2 full frames so the overlay is fully painted before Dart blocks
     await WidgetsBinding.instance.endOfFrame;
     await WidgetsBinding.instance.endOfFrame;
 
+    if (!mounted) return;
     final state = context.read<AppState>();
 
     if (_groupMode) {
@@ -178,8 +252,10 @@ class _SortScreenState extends State<SortScreen> {
 class _LoadingOverlay extends StatefulWidget {
   final String label;
   const _LoadingOverlay({required this.label});
-  @override State<_LoadingOverlay> createState() => _LoadingOverlayState();
+  @override
+  State<_LoadingOverlay> createState() => _LoadingOverlayState();
 }
+
 class _LoadingOverlayState extends State<_LoadingOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
@@ -188,95 +264,70 @@ class _LoadingOverlayState extends State<_LoadingOverlay>
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
     _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeIn);
     _ctrl.forward();
   }
 
   @override
-  void dispose() { _ctrl.dispose(); super.dispose(); }
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _fade,
       child: Container(
-        color: kBg.withAlpha(220),
+        color: kBg.withAlpha(235),
         child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            SizedBox(
-              width: 48, height: 48,
-              child: CircularProgressIndicator(
-                color: kAmber,
-                strokeWidth: 2.5,
-                backgroundColor: kBorder,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  color: kInk,
+                  strokeWidth: 2,
+                  backgroundColor: kBorder,
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            Text(widget.label, style: const TextStyle(
-                fontFamily: 'Consolas', fontSize: 14,
-                fontWeight: FontWeight.bold, color: kAmber)),
-            const SizedBox(height: 8),
-            Text('Mohon tunggu sebentar...',
-                style: const TextStyle(fontFamily: 'Consolas',
-                    fontSize: 11, color: kTextMuted)),
-          ]),
+              const SizedBox(height: 16),
+              Text(
+                widget.label,
+                style: const TextStyle(
+                  fontFamily: kFontSans,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: kText,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Mohon tunggu sebentar...',
+                style: TextStyle(
+                  fontFamily: kFontSans,
+                  fontSize: 12,
+                  color: kTextMuted,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// ── Navbar ────────────────────────────────────────
-class _SortNavBar extends StatelessWidget {
-  final VoidCallback? onBack;
-  const _SortNavBar({required this.onBack});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onPanStart: (_) => windowManager.startDragging(),
-      child: Container(
-        height: 52, color: kBgNav,
-        child: Stack(children: [
-          Positioned(bottom: 0, left: 0, right: 0,
-              child: Container(height: 1, color: kAmberDim)),
-          Positioned(left: 16, top: 0, bottom: 0,
-              child: Center(child: TextButton(
-                onPressed: onBack,
-                style: TextButton.styleFrom(
-                    foregroundColor: kTextDim,
-                    textStyle: const TextStyle(
-                        fontFamily: 'Consolas', fontSize: 12,
-                        fontWeight: FontWeight.bold)),
-                child: const Text('← Back'),
-              ))),
-          const Center(child: Text('Sweepe',
-              style: TextStyle(fontFamily: 'Courier New', fontSize: 14,
-                  fontWeight: FontWeight.bold, color: kAmber))),
-          Positioned(right: 10, top: 0, bottom: 0,
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                _WinBtn(icon: Icons.remove, onTap: () => windowManager.minimize()),
-                const SizedBox(width: 2),
-                _WinBtn(icon: Icons.crop_square, onTap: () async {
-                  if (await windowManager.isMaximized()) { windowManager.unmaximize(); } else { windowManager.maximize(); }
-                }),
-                const SizedBox(width: 4),
-                _WinBtn(icon: Icons.close, color: kRose, onTap: () => windowManager.close()),
-              ])),
-        ]),
-      ),
-    );
-  }
-}
-
-// ── Sort card ─────────────────────────────────────
-class _SortCard extends StatelessWidget {
+// ── Sort column ───────────────────────────────────
+class _SortColumn extends StatelessWidget {
   final String title, desc;
   final IconData icon;
   final List<(String, String)> buttons;
   final void Function(String mode) onSelect;
-  const _SortCard({
+  const _SortColumn({
     required this.title,
     required this.desc,
     required this.icon,
@@ -286,42 +337,51 @@ class _SortCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 270,
-      height: 190,
-      decoration: BoxDecoration(
-        color: kBgCard,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kBorder),
-      ),
-      child: Column(children: [
-        Container(
-          height: 3,
-          decoration: const BoxDecoration(
-            color: kAmber,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: kBgCard2,
+              borderRadius: BorderRadius.circular(7),
+              border: Border.all(color: kBorder),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 17, color: kText),
           ),
-        ),
-        const SizedBox(height: 20),
-        Icon(icon, size: 28, color: kAmberDim),
-        const SizedBox(height: 10),
-        Text(title, style: const TextStyle(
-            fontFamily: 'Courier New', fontSize: 18,
-            fontWeight: FontWeight.bold, color: kText)),
-        const SizedBox(height: 5),
-        Text('Urutkan dari $desc', style: const TextStyle(
-            fontFamily: 'Consolas', fontSize: 11, color: kTextMuted)),
-        const SizedBox(height: 18),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (final b in buttons) ...[
-              _SortBtn(label: b.$1, onTap: () => onSelect(b.$2)),
-              if (b != buttons.last) const SizedBox(width: 8),
-            ],
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: const TextStyle(
+              fontFamily: kFontSans,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: kText,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Urutkan dari $desc',
+            style: const TextStyle(
+              fontFamily: kFontSans,
+              fontSize: 12.5,
+              color: kTextMuted,
+            ),
+          ),
+          const SizedBox(height: 24),
+          for (var i = 0; i < buttons.length; i++) ...[
+            _SortBtn(
+              label: buttons[i].$1,
+              onTap: () => onSelect(buttons[i].$2),
+            ),
+            if (i < buttons.length - 1) const SizedBox(height: 8),
           ],
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -342,42 +402,31 @@ class _SortBtnState extends State<_SortBtn> {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
+      cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          width: 108, height: 34,
+          duration: const Duration(milliseconds: 130),
+          width: double.infinity,
+          height: 38,
           decoration: BoxDecoration(
-            color: _hovered ? kAmber : kBtnSec,
-            borderRadius: BorderRadius.circular(6),
+            color: _hovered ? kInk : kBg,
+            borderRadius: BorderRadius.circular(7),
+            border: Border.all(color: _hovered ? kInk : kBorder),
           ),
           alignment: Alignment.center,
-          child: Text(widget.label, style: TextStyle(
-              fontFamily: 'Consolas', fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: _hovered ? kBg : kText)),
+          child: Text(
+            widget.label,
+            style: TextStyle(
+              fontFamily: kFontSans,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              color: _hovered ? Colors.white : kText,
+            ),
+          ),
         ),
-      ),
-    );
-  }
-}
-
-// ── Window button ─────────────────────────────────
-class _WinBtn extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-  const _WinBtn({required this.icon, required this.onTap, this.color = kTextMuted});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(7),
-        child: Icon(icon, size: 14, color: color),
       ),
     );
   }
